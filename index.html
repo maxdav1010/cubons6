@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#173a2a" />
+  <title>Cubons V5 — principe V4</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <h1>Cubons V5</h1>
+      <p id="contextLine">Aucun chantier chargé</p>
+    </div>
+    <button id="installBtn" class="btn ghost hidden">Installer</button>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab active" data-tab="param">Paramétrages</button>
+    <button class="tab" data-tab="saisie">Saisie</button>
+    <button class="tab" data-tab="synthese">Synthèse</button>
+    <button class="tab" data-tab="chantiers">Chantiers</button>
+    <button class="tab" data-tab="aide">Mode d’emploi</button>
+  </nav>
+
+  <main>
+    <section id="param" class="panel active">
+      <div class="card">
+        <h2>Chantier et session</h2>
+        <label>Chantier actif<select id="chantierSelect"></select></label>
+        <div class="line"><input id="newChantier" placeholder="Nouveau chantier" /><button id="createChantier" class="btn">Créer</button></div>
+        <label>Session active<select id="sessionSelect"></select></label>
+        <div class="line"><input id="newSession" placeholder="Nouvelle session" /><button id="createSession" class="btn">Créer</button></div>
+      </div>
+
+      <div class="card">
+        <h2>Paramétrages export</h2>
+        <label>1. Chantier / parcelle<input id="pChantierParcelle" placeholder="Ex. Domaine de Tarteret — PF 24a" /></label>
+        <label>2. Martelage / estimation<textarea id="pMartelage" rows="3" placeholder="Texte exporté en T25 et A82"></textarea></label>
+        <label>3. Observations / points importants<textarea id="pObservations" rows="3" placeholder="Texte exporté en A83"></textarea></label>
+        <label>4. Entrée libre<textarea id="pLibre" rows="3" placeholder="Texte exporté en A84"></textarea></label>
+      </div>
+
+      <div class="card">
+        <h2>Parcelles forestières</h2>
+        <div class="line"><input id="newParcelle" placeholder="Ex. PF 24a" /><button id="addParcelle" class="btn plus">+</button></div>
+        <div id="parcellesAdmin" class="chips"></div>
+      </div>
+
+      <div class="card">
+        <h2>Sauvegarde</h2>
+        <p class="hint">La sauvegarde est automatique sur cet appareil. Exportez un fichier JSON pour archiver ou transférer vos chantiers.</p>
+        <div class="actions">
+          <button id="exportBackup" class="btn">Exporter sauvegarde JSON</button>
+          <label class="btn file">Importer sauvegarde JSON<input id="importBackup" type="file" accept=".json,application/json" /></label>
+          <button id="resetAll" class="btn danger">Tout réinitialiser</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="saisie" class="panel">
+      <div class="card stickyCard">
+        <h2>Saisie rapide — principe V4</h2>
+        <div class="stepTitle">1. Parcelle forestière</div>
+        <div id="parcelleButtons" class="buttonGrid"></div>
+        <div class="line compact"><input id="quickParcelle" placeholder="Ajouter une parcelle" /><button id="quickAddParcelle" class="btn plus">+</button></div>
+
+        <div class="stepTitle">2. Essence</div>
+        <div id="essenceButtons" class="buttonGrid"></div>
+        <div class="line compact"><input id="customEssence" placeholder="Autre essence" /><button id="setCustomEssence" class="btn">Valider</button></div>
+
+        <div class="stepTitle">3. Diamètre et hauteur</div>
+        <div class="twoCols">
+          <label>Diamètre à 1,30 m (cm)<input id="diametre" type="number" inputmode="numeric" min="1" step="1" placeholder="Ex. 45" /></label>
+          <label>Hauteur découpe (m)<input id="hauteur" type="number" inputmode="decimal" min="0" step="0.5" placeholder="Ex. 12" /></label>
+        </div>
+        <div id="heightButtons" class="buttonGrid smallButtons"></div>
+
+        <details class="optionalBox">
+          <summary>État / qualité optionnelle</summary>
+          <div class="twoCols">
+            <label>État / qualité<input id="qualite" placeholder="Ex. B, sec, gélivé..." /></label>
+            <label>Qualité supérieure<input id="qualiteSup" placeholder="Ex. merrain, tranche..." /></label>
+          </div>
+        </details>
+
+        <div class="recap" id="currentRecap">Parcelle : — | Essence : —</div>
+        <div class="actions bigActions">
+          <button id="addTree" class="btn primary">Enregistrer l’arbre</button>
+          <button id="clearEntry" class="btn ghost">Effacer la saisie</button>
+        </div>
+        <p id="status" class="status">Prêt.</p>
+      </div>
+    </section>
+
+    <section id="synthese" class="panel">
+      <div class="card">
+        <h2>Synthèse de la session</h2>
+        <div id="totals" class="totals"></div>
+        <div class="actions">
+          <button id="exportExcel" class="btn primary">Exporter Excel modèle</button>
+          <button id="exportCsv" class="btn">Exporter CSV</button>
+          <button id="emptySession" class="btn danger">Vider la session</button>
+        </div>
+        <div class="tableWrap"><table><thead><tr><th>#</th><th>Parcelle</th><th>Essence</th><th>Diam.</th><th>Haut.</th><th>Qualité</th><th>Qualité sup.</th><th>Volume</th><th></th></tr></thead><tbody id="treeRows"></tbody></table></div>
+      </div>
+    </section>
+
+    <section id="chantiers" class="panel"><div class="card"><h2>Chantiers et sessions enregistrés</h2><div id="chantierCards" class="cards"></div></div></section>
+
+    <section id="aide" class="panel"><div class="card prose">
+      <h2>Mode d’emploi</h2>
+      <h3>1. Créer ou reprendre un chantier</h3><p>Dans Paramétrages, créez un chantier ou reprenez un chantier existant. Chaque chantier peut contenir plusieurs sessions.</p>
+      <h3>2. Créer ou reprendre une session</h3><p>Une session correspond à un passage de martelage, d’estimation ou à un complément de saisie. Elle peut être reprise plus tard.</p>
+      <h3>3. Renseigner les paramètres</h3><p>Les champs Chantier/parcelle, Martelage/estimation, Observations et Entrée libre sont repris dans l’export Excel aux emplacements prévus, notamment T25, A82, A83 et A84.</p>
+      <h3>4. Ajouter les parcelles</h3><p>Ajoutez les parcelles forestières dans Paramétrages ou directement dans Saisie. Elles apparaissent sous forme de boutons avant le choix de l’essence.</p>
+      <h3>5. Saisir rapidement</h3><p>Choisissez la parcelle, l’essence, le diamètre et la hauteur. Après enregistrement, l’application revient au choix de la parcelle forestière pour garder le rythme terrain.</p>
+      <h3>6. Sauvegarder et exporter</h3><p>La sauvegarde est automatique. Vous pouvez aussi exporter une sauvegarde JSON. L’export Excel conserve le principe du modèle multi-feuilles des versions précédentes.</p>
+    </div></section>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
